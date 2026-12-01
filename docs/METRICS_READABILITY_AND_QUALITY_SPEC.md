@@ -10,13 +10,13 @@
 
 ## 0. Status and intent
 
-| Item | Value |
-|---|---|
-| Deliverable | This spec sheet |
-| Code changes | **None.** No notebook, script, or evaluator is modified by this document |
-| Review baseline | Working tree at commit `0d87503` (source-only snapshot) |
-| Review inputs | `Sample/` P.A. notebooks (course labs), `notebooks/01`–`05`, `scripts/01`–`10`, `data/eval/*`, `docs/*` |
-| Approver | Group 6 — decide on §14 open questions before Phase 1 starts |
+| Item            | Value                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| Deliverable     | This spec sheet                                                                                         |
+| Code changes    | **None.** No notebook, script, or evaluator is modified by this document                                |
+| Review baseline | Working tree at commit `0d87503` (source-only snapshot)                                                 |
+| Review inputs   | `Sample/` P.A. notebooks (course labs), `notebooks/01`–`05`, `scripts/01`–`10`, `data/eval/*`, `docs/*` |
+| Approver        | Group 6 — decide on §14 open questions before Phase 1 starts                                            |
 
 The goal is **not** to add more metrics. It is to make the metrics we already compute *legible, honest, comparable, and reproducible* — in the notebook cell a reader actually looks at, in the per-question tables, and in the IEEE tables exported for the paper.
 
@@ -43,18 +43,18 @@ The goal is **not** to add more metrics. It is to make the metrics we already co
 
 ## 2. Evidence base reviewed
 
-| Artifact | What it is | Why it matters here |
-|---|---|---|
-| `Sample/P_A_1_1(1).ipynb` | Course lab 1.1 — tokenisation, BoW | Reference for lab-report metric presentation (mostly absent — see §3) |
-| `Sample/P_A_1_2.ipynb` | Course lab 1.2 — GloVe/BPEmb/BiLSTM sentiment | `classification_report` tables + `accuracy()` helper; `enforce_reproducibility()` pattern |
-| `Sample/P.A.1.3/P_A_1_3.ipynb` | Course lab 1.3 — error analysis, confusion matrices, feature weights | The closest thing to an "error analysis" template we have |
-| `Sample/CustomChatbot_RAG_Mystral.ipynb` | The original 8-cell RAG prototype | Already used as the runner baseline in our spec |
-| `notebooks/01`–`02` | LoRA trainers (9 cells each) | Training metrics, VRAM, curves, `train_metrics.json` |
-| `notebooks/03`–`04` | RAG runners (11 cells each) | Latency, abstention, per-question rows, `*_preds.jsonl` |
-| `notebooks/05` | Evaluator (9 cells) | Deterministic scorecard, RAGAS, judge, human sheet, IEEE export |
-| `scripts/09` | Frozen Top-5 cache + retrieval metrics | The only place retrieval metrics are computed cleanly |
-| `scripts/10` | 100-question builder with validation | Shows the validation style we want everywhere |
-| `data/eval/*` | Metric JSON/CSV/JSONL outputs | Current artifact schemas and formatting |
+| Artifact                                 | What it is                                                           | Why it matters here                                                                       |
+| ---------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Sample/P_A_1_1(1).ipynb`                | Course lab 1.1 — tokenisation, BoW                                   | Reference for lab-report metric presentation (mostly absent — see §3)                     |
+| `Sample/P_A_1_2.ipynb`                   | Course lab 1.2 — GloVe/BPEmb/BiLSTM sentiment                        | `classification_report` tables + `accuracy()` helper; `enforce_reproducibility()` pattern |
+| `Sample/P.A.1.3/P_A_1_3.ipynb`           | Course lab 1.3 — error analysis, confusion matrices, feature weights | The closest thing to an "error analysis" template we have                                 |
+| `Sample/CustomChatbot_RAG_Mystral.ipynb` | The original 8-cell RAG prototype                                    | Already used as the runner baseline in our spec                                           |
+| `notebooks/01`–`02`                      | LoRA trainers (9 cells each)                                         | Training metrics, VRAM, curves, `train_metrics.json`                                      |
+| `notebooks/03`–`04`                      | RAG runners (11 cells each)                                          | Latency, abstention, per-question rows, `*_preds.jsonl`                                   |
+| `notebooks/05`                           | Evaluator (9 cells)                                                  | Deterministic scorecard, RAGAS, judge, human sheet, IEEE export                           |
+| `scripts/09`                             | Frozen Top-5 cache + retrieval metrics                               | The only place retrieval metrics are computed cleanly                                     |
+| `scripts/10`                             | 100-question builder with validation                                 | Shows the validation style we want everywhere                                             |
+| `data/eval/*`                            | Metric JSON/CSV/JSONL outputs                                        | Current artifact schemas and formatting                                                   |
 
 ---
 
@@ -64,27 +64,27 @@ The P.A. notebooks are **course material** (instructor IP, marked "redistributio
 
 ### 3.1 Patterns worth adopting
 
-| Pattern | Where it appears | How we use it |
-|---|---|---|
-| Explicit reproducibility cell | `P_A_1_2` cells 10–11 (`enforce_reproducibility(seed=42)`) | Same idea, but actually wired into every notebook we ship (we currently have **zero** seeding anywhere) |
-| `classification_report` rendered as a dataframe | `P_A_1_2` cell 34; `P_A_1_3` cells 47, 49 | Report per-class / per-category breakdowns, not just a single aggregate number |
-| Confusion-matrix heatmap with named ticks | `P_A_1_3` cells 52–58 | We adopt the *shape* for a retrieval/generation stage matrix (§10.2) |
-| Errors bucketed by model confidence | `P_A_1_3` cells 64–69 | Directly reusable idea: bucket our failures by rerank score and by judge score |
-| Feature-weight inspection for interpretability | `P_A_1_3` cell 62 | Analogous for us: show which chunks/rerank scores drove an abstention |
-| Question prompts that force reading the numbers | `P_A_1_1` cells 47–69 | Our spec requires "read the scorecard" prompts at the end of each notebook |
+| Pattern                                         | Where it appears                                           | How we use it                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Explicit reproducibility cell                   | `P_A_1_2` cells 10–11 (`enforce_reproducibility(seed=42)`) | Same idea, but actually wired into every notebook we ship (we currently have **zero** seeding anywhere) |
+| `classification_report` rendered as a dataframe | `P_A_1_2` cell 34; `P_A_1_3` cells 47, 49                  | Report per-class / per-category breakdowns, not just a single aggregate number                          |
+| Confusion-matrix heatmap with named ticks       | `P_A_1_3` cells 52–58                                      | We adopt the *shape* for a retrieval/generation stage matrix (§10.2)                                    |
+| Errors bucketed by model confidence             | `P_A_1_3` cells 64–69                                      | Directly reusable idea: bucket our failures by rerank score and by judge score                          |
+| Feature-weight inspection for interpretability  | `P_A_1_3` cell 62                                          | Analogous for us: show which chunks/rerank scores drove an abstention                                   |
+| Question prompts that force reading the numbers | `P_A_1_1` cells 47–69                                      | Our spec requires "read the scorecard" prompts at the end of each notebook                              |
 
 ### 3.2 Defects we must not copy
 
-| Defect | Location | Consequence | Our rule |
-|---|---|---|---|
-| Test features re-fit on test data | `P_A_1_3` cell 37 (`vectorizer.fit_transform(test_data...)`) | Silent train/test leakage | Any transform is fit on train only; fixtures assert it |
-| Confusion-matrix ticks taken from `report.keys()[0:6]` | `P_A_1_3` cell 56 | Label order silently wrong if class order changes | Labels come from `classifier.classes_`, never from a dict's key order |
-| `train()` called but never defined in the notebook | `P_A_1_3` cell 83 | Cell cannot run at all | Every notebook runs top-to-bottom on a clean kernel as a release gate |
-| Empty / placeholder cells | `P_A_1_3` cell 33; `P_A_1_2` cells 15, 33 | Reader cannot tell intentional from broken | No empty cells; dead cells deleted |
-| `wandb.login(key='')` with a secret placeholder | `P_A_1_3` cell 80 | Teaches insecure key handling | Secrets only via Colab `userdata`/env, never inline |
-| Deprecated `multi_class` kwarg | `P_A_1_2` cell 34; `P_A_1_3` cells 36, 44 | Warning noise, future breakage | Pin versions and capture them (§9.3) |
-| **All code cells unexecuted** (0 outputs in all four notebooks) | `P_A_1_1`–`P_A_1_3` | Metrics are described in prose, never shown | §9.5 execution evidence policy |
-| `.DS_Store` + 3 MB of dataset TSVs inside the folder | `Sample/P.A.1.3/` | Junk and unredistributable data in the tree | Already excluded via `.gitignore` (Appendix D) |
+| Defect                                                          | Location                                                     | Consequence                                       | Our rule                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------------- |
+| Test features re-fit on test data                               | `P_A_1_3` cell 37 (`vectorizer.fit_transform(test_data...)`) | Silent train/test leakage                         | Any transform is fit on train only; fixtures assert it                |
+| Confusion-matrix ticks taken from `report.keys()[0:6]`          | `P_A_1_3` cell 56                                            | Label order silently wrong if class order changes | Labels come from `classifier.classes_`, never from a dict's key order |
+| `train()` called but never defined in the notebook              | `P_A_1_3` cell 83                                            | Cell cannot run at all                            | Every notebook runs top-to-bottom on a clean kernel as a release gate |
+| Empty / placeholder cells                                       | `P_A_1_3` cell 33; `P_A_1_2` cells 15, 33                    | Reader cannot tell intentional from broken        | No empty cells; dead cells deleted                                    |
+| `wandb.login(key='')` with a secret placeholder                 | `P_A_1_3` cell 80                                            | Teaches insecure key handling                     | Secrets only via Colab `userdata`/env, never inline                   |
+| Deprecated `multi_class` kwarg                                  | `P_A_1_2` cell 34; `P_A_1_3` cells 36, 44                    | Warning noise, future breakage                    | Pin versions and capture them (§9.3)                                  |
+| **All code cells unexecuted** (0 outputs in all four notebooks) | `P_A_1_1`–`P_A_1_3`                                          | Metrics are described in prose, never shown       | §9.5 execution evidence policy                                        |
+| `.DS_Store` + 3 MB of dataset TSVs inside the folder            | `Sample/P.A.1.3/`                                            | Junk and unredistributable data in the tree       | Already excluded via `.gitignore` (Appendix D)                        |
 
 **Takeaway:** our evaluator is already far ahead of the lab notebooks on *computation*. Where it lags is exactly the two things those labs also get wrong: **shown evidence** and **honest denominators**.
 
@@ -94,25 +94,25 @@ The P.A. notebooks are **course material** (instructor IP, marked "redistributio
 
 Severity: **BLOCKER** = the number as published is misleading or unreproducible; **HIGH** = a reader cannot interpret the number without external knowledge; **MEDIUM** = friction/noise.
 
-| ID | Sev | Finding | Evidence |
-|---|---|---|---|
-| F1 | BLOCKER | **P@5 has a hard ceiling of 0.21 that is nowhere stated in the scorecard.** 38 of 40 answerable questions have exactly 1 gold chunk, 2 have 2 → max achievable P@5 = (38·0.2 + 2·0.4)/40 = **0.21**. A reader sees "P@5 = 0.175" and concludes retrieval is near-failure; it is actually **83% of the ceiling**. Only the CHANGELOG notes "100% of theoretical ceiling"; the evaluator does not. | `data/eval/test_50_questions.jsonl`; `data/eval/retrieval_metrics_top5.json`; `notebooks/05` cell 3 |
-| F2 | BLOCKER | **No notebook has ever been executed.** All 5 notebooks: `execution_count = null`, 0 outputs, 0 stored metrics. The "readability of the metrics" problem starts here — there is nothing on screen to read. | `notebooks/01`–`05` |
-| F3 | HIGH | **Three independent implementations of key-fact matching** (`_score_key_facts` in runner cell 9, `eval_key_facts` in evaluator cell 3, plus retrieval math in `scripts/09`). They can drift; the paper's numbers then disagree with the notebooks. | `notebooks/03` cell 9, `notebooks/05` cell 3, `scripts/09` |
-| F4 | HIGH | **Judge is non-deterministic and unvalidated.** Gemini path sets no temperature/config (server default), no retry, no schema validation, no 1–5 clamping; `parsed.get(...)` silently yields `None` → averages quietly become NaN. | `notebooks/05` cells 2, 5 |
-| F5 | HIGH | **RAGAS per-question join relies on row order**, not on a key: `rdf["id"] = grp["id"].values`. Any reordering/dropping inside RAGAS mislabels rows. `raise_exceptions` is not set; the version is unpinned. | `notebooks/05` cell 4 |
-| F6 | MEDIUM | **Invalid JSON artifacts:** `NaN` literals in `qwen35_8bit_v2_train_metrics.json` (5), `qwen35_8bit_test_train_metrics.json` (5), `gemma4_8bit_v2_train_metrics.json` (1). Strict parsers and `jq` reject them. | `data/eval/*.json` |
-| F7 | HIGH | **Latency is a single end-to-end number** with no stage split (retrieval/rerank/prefill/decode), one sample per question, P95 over n=50, and runs on different GPUs (T4 vs L4) compared without normalization. Mean latency has swung 60.6 s → 37.4 s across runs whose only documented change was the prompt/gate. | `notebooks/03` cell 6; `docs/EVALUATION_REPORT_WEB_OUTPUTS.md` |
-| F8 | HIGH | **No seeds, no version capture.** No `torch.manual_seed`/`random.seed`/`np.random.seed` in any notebook; no `pip freeze`; installs are `!pip -q install -U "transformers>=5.5.0"`. | all notebooks, cell 1 |
-| F9 | MEDIUM | **Inconsistent numeric presentation:** 4 dp for P@5/R@5, 3 dp for judge means, 2 dp for latency, 1 dp for VRAM; mixed `NaN`/`None`/`"-"` for "not applicable"; no `n`, no SD, no units in headers. | `notebooks/05` cells 3, 5, 8 |
-| F10 | HIGH | **Course-standard gates are not enforced.** The evaluator silently prefers `test_100_questions.jsonl` when present, which would violate the stated 50-question standard (40/10). Nothing asserts 50/40/10 or `top_k = 5`. | `notebooks/05` cell 3; `.agents/rules/ai3-rag-evaluation-requirements.md` |
-| F11 | MEDIUM | **Human validation is a hardcoded list of 20 IDs**, not a stratified sample; the sheet holds 20 × runs rows; "≥ 20%" has no defined denominator; κ only runs if a file happens to exist. | `notebooks/05` cell 7 |
-| F12 | MEDIUM | **No machine-produced error analysis.** Failure attribution lives in prose in `docs/EVALUATION_REPORT_WEB_OUTPUTS.md`; the evaluator emits no per-question failure class, so the narrative must be re-derived by hand each run. | `docs/EVALUATION_REPORT_WEB_OUTPUTS.md` §3.3 |
-| F13 | HIGH | **Deterministic scoring is entangled with paid API calls** in one notebook, and there is no `tests/` directory, so metric math cannot be regression-tested offline. | repo tree |
-| F14 | HIGH | **Notebooks are generated**; hand edits are lost. No notebook change is durable unless it lands in `scripts/07_generate_notebooks.py`. | `scripts/07` |
-| F15 | MEDIUM | **Abstention is reported as two scalars** (CAR Sys / CAR Model) with no confusion matrix, so over-abstention and under-abstention on *answerable* questions are only visible as `FAR`. | `notebooks/05` cell 3 |
-| F16 | MEDIUM | **No run manifest.** Nothing records git SHA, model revision, index hash, prompt version, or judge model per run, so two `*_preds.jsonl` files cannot be proven comparable. | `data/eval/`, `eval_reports/` |
-| F17 | LOW | Report file names are fixed (`per_question_full_eval.csv`), so successive runs overwrite each other. | `notebooks/05` cell 6 |
+| ID  | Sev     | Finding                                                                                                                                                                                                                                                                                                                                                                                          | Evidence                                                                                            |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| F1  | BLOCKER | **P@5 has a hard ceiling of 0.21 that is nowhere stated in the scorecard.** 38 of 40 answerable questions have exactly 1 gold chunk, 2 have 2 → max achievable P@5 = (38·0.2 + 2·0.4)/40 = **0.21**. A reader sees "P@5 = 0.175" and concludes retrieval is near-failure; it is actually **83% of the ceiling**. Only the CHANGELOG notes "100% of theoretical ceiling"; the evaluator does not. | `data/eval/test_50_questions.jsonl`; `data/eval/retrieval_metrics_top5.json`; `notebooks/05` cell 3 |
+| F2  | BLOCKER | **No notebook has ever been executed.** All 5 notebooks: `execution_count = null`, 0 outputs, 0 stored metrics. The "readability of the metrics" problem starts here — there is nothing on screen to read.                                                                                                                                                                                       | `notebooks/01`–`05`                                                                                 |
+| F3  | HIGH    | **Three independent implementations of key-fact matching** (`_score_key_facts` in runner cell 9, `eval_key_facts` in evaluator cell 3, plus retrieval math in `scripts/09`). They can drift; the paper's numbers then disagree with the notebooks.                                                                                                                                               | `notebooks/03` cell 9, `notebooks/05` cell 3, `scripts/09`                                          |
+| F4  | HIGH    | **Judge is non-deterministic and unvalidated.** Gemini path sets no temperature/config (server default), no retry, no schema validation, no 1–5 clamping; `parsed.get(...)` silently yields `None` → averages quietly become NaN.                                                                                                                                                                | `notebooks/05` cells 2, 5                                                                           |
+| F5  | HIGH    | **RAGAS per-question join relies on row order**, not on a key: `rdf["id"] = grp["id"].values`. Any reordering/dropping inside RAGAS mislabels rows. `raise_exceptions` is not set; the version is unpinned.                                                                                                                                                                                      | `notebooks/05` cell 4                                                                               |
+| F6  | MEDIUM  | **Invalid JSON artifacts:** `NaN` literals in `qwen35_8bit_v2_train_metrics.json` (5), `qwen35_8bit_test_train_metrics.json` (5), `gemma4_8bit_v2_train_metrics.json` (1). Strict parsers and `jq` reject them.                                                                                                                                                                                  | `data/eval/*.json`                                                                                  |
+| F7  | HIGH    | **Latency is a single end-to-end number** with no stage split (retrieval/rerank/prefill/decode), one sample per question, P95 over n=50, and runs on different GPUs (T4 vs L4) compared without normalization. Mean latency has swung 60.6 s → 37.4 s across runs whose only documented change was the prompt/gate.                                                                              | `notebooks/03` cell 6; `docs/EVALUATION_REPORT_WEB_OUTPUTS.md`                                      |
+| F8  | HIGH    | **No seeds, no version capture.** No `torch.manual_seed`/`random.seed`/`np.random.seed` in any notebook; no `pip freeze`; installs are `!pip -q install -U "transformers>=5.5.0"`.                                                                                                                                                                                                               | all notebooks, cell 1                                                                               |
+| F9  | MEDIUM  | **Inconsistent numeric presentation:** 4 dp for P@5/R@5, 3 dp for judge means, 2 dp for latency, 1 dp for VRAM; mixed `NaN`/`None`/`"-"` for "not applicable"; no `n`, no SD, no units in headers.                                                                                                                                                                                               | `notebooks/05` cells 3, 5, 8                                                                        |
+| F10 | HIGH    | **Course-standard gates are not enforced.** The evaluator silently prefers `test_100_questions.jsonl` when present, which would violate the stated 50-question standard (40/10). Nothing asserts 50/40/10 or `top_k = 5`.                                                                                                                                                                        | `notebooks/05` cell 3; `.agents/rules/ai3-rag-evaluation-requirements.md`                           |
+| F11 | MEDIUM  | **Human validation is a hardcoded list of 20 IDs**, not a stratified sample; the sheet holds 20 × runs rows; "≥ 20%" has no defined denominator; κ only runs if a file happens to exist.                                                                                                                                                                                                         | `notebooks/05` cell 7                                                                               |
+| F12 | MEDIUM  | **No machine-produced error analysis.** Failure attribution lives in prose in `docs/EVALUATION_REPORT_WEB_OUTPUTS.md`; the evaluator emits no per-question failure class, so the narrative must be re-derived by hand each run.                                                                                                                                                                  | `docs/EVALUATION_REPORT_WEB_OUTPUTS.md` §3.3                                                        |
+| F13 | HIGH    | **Deterministic scoring is entangled with paid API calls** in one notebook, and there is no `tests/` directory, so metric math cannot be regression-tested offline.                                                                                                                                                                                                                              | repo tree                                                                                           |
+| F14 | HIGH    | **Notebooks are generated**; hand edits are lost. No notebook change is durable unless it lands in `scripts/07_generate_notebooks.py`.                                                                                                                                                                                                                                                           | `scripts/07`                                                                                        |
+| F15 | MEDIUM  | **Abstention is reported as two scalars** (CAR Sys / CAR Model) with no confusion matrix, so over-abstention and under-abstention on *answerable* questions are only visible as `FAR`.                                                                                                                                                                                                           | `notebooks/05` cell 3                                                                               |
+| F16 | MEDIUM  | **No run manifest.** Nothing records git SHA, model revision, index hash, prompt version, or judge model per run, so two `*_preds.jsonl` files cannot be proven comparable.                                                                                                                                                                                                                      | `data/eval/`, `eval_reports/`                                                                       |
+| F17 | LOW     | Report file names are fixed (`per_question_full_eval.csv`), so successive runs overwrite each other.                                                                                                                                                                                                                                                                                             | `notebooks/05` cell 6                                                                               |
 
 ---
 
@@ -122,13 +122,13 @@ Every metric in every notebook, table, and paper must match this table. Units, d
 
 ### 5.1 Retrieval
 
-| ID | Metric | Formula | Denominator | Range | Direction | Caveat to print |
-|---|---|---|---|---|---|---|
-| M1 | Precision@5 | `rel/5` | 5 retrieved slots | 0–1 | higher | **Ceiling = 0.21** on this test set (gold-set size ∈ {1,2}); print `P@5` and `P@5 / 0.21` |
-| M1b | Precision@5 (normalized) | `P@5 / ceiling` | ceiling above | 0–1 | higher | The headline number for this dataset |
-| M2 | Recall@5 | `rel / len(gold)` | size of gold set | 0–1 | higher | For gold-set size > 5 the metric cannot reach 1 — flag any such question in the audit |
-| M3 | MRR@5 | `1 / rank(first gold)`, 0 if absent | — | 0–1 | higher | Only meaningful with the `gold_rank` distribution shown |
-| M4 | Hit@1 / Hit@5 | `1[rank ≤ 1]`, `1[rank ≤ 5]` | answerable questions | 0–1 | higher | Report alongside MRR@5, never in isolation |
+| ID  | Metric                   | Formula                             | Denominator          | Range | Direction | Caveat to print                                                                           |
+| --- | ------------------------ | ----------------------------------- | -------------------- | ----- | --------- | ----------------------------------------------------------------------------------------- |
+| M1  | Precision@5              | `rel/5`                             | 5 retrieved slots    | 0–1   | higher    | **Ceiling = 0.21** on this test set (gold-set size ∈ {1,2}); print `P@5` and `P@5 / 0.21` |
+| M1b | Precision@5 (normalized) | `P@5 / ceiling`                     | ceiling above        | 0–1   | higher    | The headline number for this dataset                                                      |
+| M2  | Recall@5                 | `rel / len(gold)`                   | size of gold set     | 0–1   | higher    | For gold-set size > 5 the metric cannot reach 1 — flag any such question in the audit     |
+| M3  | MRR@5                    | `1 / rank(first gold)`, 0 if absent | —                    | 0–1   | higher    | Only meaningful with the `gold_rank` distribution shown                                   |
+| M4  | Hit@1 / Hit@5            | `1[rank ≤ 1]`, `1[rank ≤ 5]`        | answerable questions | 0–1   | higher    | Report alongside MRR@5, never in isolation                                                |
 
 ### 5.2 Answer quality
 
@@ -163,12 +163,12 @@ Every metric in every notebook, table, and paper must match this table. Units, d
 
 Replace the current 17-column single table (`notebooks/05` cell 3) with four clearly captioned blocks, each with its own header row, `n`, and unit. Appendix A shows the target layout.
 
-| Block | Contents | Notes |
-|---|---|---|
-| **A. Retrieval (`n=40`)** | P@5, P@5/ceiling, R@5, MRR@5, Hit@1, Hit@5 | Ceiling line printed directly under the header |
-| **B. Answer quality (`n=40`)** | KF Exact, KF Micro, 5 RAGAS metrics, Judge Completeness, Judge Clarity | Judge metrics in a 1–5 column group, visually distinct |
-| **C. Safety & abstention (`n=40` / `n=10`)** | CAR (sys), CAR (model), FAR, abstention confusion counts | Counts printed before rates: 8/10 abstained, 4/40 over-abstained |
-| **D. Efficiency** | mean/median/P95 latency, peak VRAM (run), throughput, cost | Units in the header: `Latency P95 (s)` |
+| Block                                        | Contents                                                               | Notes                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **A. Retrieval (`n=40`)**                    | P@5, P@5/ceiling, R@5, MRR@5, Hit@1, Hit@5                             | Ceiling line printed directly under the header                   |
+| **B. Answer quality (`n=40`)**               | KF Exact, KF Micro, 5 RAGAS metrics, Judge Completeness, Judge Clarity | Judge metrics in a 1–5 column group, visually distinct           |
+| **C. Safety & abstention (`n=40` / `n=10`)** | CAR (sys), CAR (model), FAR, abstention confusion counts               | Counts printed before rates: 8/10 abstained, 4/40 over-abstained |
+| **D. Efficiency**                            | mean/median/P95 latency, peak VRAM (run), throughput, cost             | Units in the header: `Latency P95 (s)`                           |
 
 ### 6.2 Presentation rules
 
@@ -228,11 +228,11 @@ For the efficiency claim, record: GPU-minutes of the run, judge API calls, judge
 
 ### 7.5 Caching (performance of the evaluator itself)
 
-| Cache | Key | Effect |
-|---|---|---|
-| Frozen retrieval (exists) | `(question_id, index_hash, retrieval_config)` | Already saves ~17 min of CPU retrieval |
-| RAGAS per question | `sha256(question, answer, contexts, metrics_version, judge_model)` | Avoids recomputing unchanged rows |
-| Judge per question | `sha256(question, ground_truth, answer, prompt_version, judge_model)` | Makes re-scoring after a reporting change free |
+| Cache                     | Key                                                                   | Effect                                         |
+| ------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| Frozen retrieval (exists) | `(question_id, index_hash, retrieval_config)`                         | Already saves ~17 min of CPU retrieval         |
+| RAGAS per question        | `sha256(question, answer, contexts, metrics_version, judge_model)`    | Avoids recomputing unchanged rows              |
+| Judge per question        | `sha256(question, ground_truth, answer, prompt_version, judge_model)` | Makes re-scoring after a reporting change free |
 
 Caches are content-addressed JSONL under `data/eval/cache/`, gitignored (regenerable), with a `--no-cache` switch for the final paper run.
 
@@ -261,15 +261,15 @@ Pin `ragas`, `datasets`, `langchain-*` versions in a lockfile; set `raise_except
 
 ### 8.5 LLM-as-a-Judge hardening
 
-| Requirement | Detail |
-|---|---|
-| Determinism | `temperature=0`, `top_p=1`, fixed `seed` where the API supports it; Gemini path must pass an explicit generation config (currently absent — F4) |
+| Requirement       | Detail                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Determinism       | `temperature=0`, `top_p=1`, fixed `seed` where the API supports it; Gemini path must pass an explicit generation config (currently absent — F4)                                |
 | Schema validation | Parse to a typed schema (`completeness`, `clarity_coherence` ints in 1–5, `rationale` str); reject and retry on violation; clamp out-of-range; never let `None` reach the mean |
-| Rubric anchors | Each 1/3/5 level described in the prompt; 2 and 4 defined as between; a worked example per level |
-| Bias controls | Do not reveal which system produced the answer; randomise answer order when scoring two runs side by side; cap rationale length so verbosity does not dominate |
-| Stability check | Re-score 10% of items with a second seed/temperature and report agreement; flag any pair differing by ≥ 2 points |
-| Robustness | Timeout, 3 retries with backoff, per-call cache, token/USD accounting, and a hard `MAX_CALLS` guard |
-| Audit trail | Store prompt template hash, judge model id, raw response, and parsed scores in the artifact |
+| Rubric anchors    | Each 1/3/5 level described in the prompt; 2 and 4 defined as between; a worked example per level                                                                               |
+| Bias controls     | Do not reveal which system produced the answer; randomise answer order when scoring two runs side by side; cap rationale length so verbosity does not dominate                 |
+| Stability check   | Re-score 10% of items with a second seed/temperature and report agreement; flag any pair differing by ≥ 2 points                                                               |
+| Robustness        | Timeout, 3 retries with backoff, per-call cache, token/USD accounting, and a hard `MAX_CALLS` guard                                                                            |
+| Audit trail       | Store prompt template hash, judge model id, raw response, and parsed scores in the artifact                                                                                    |
 
 ### 8.6 Human validation
 
