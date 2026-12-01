@@ -96,7 +96,7 @@ Severity: **BLOCKER** = the number as published is misleading or unreproducible;
 
 | ID  | Sev     | Finding                                                                                                                                                                                                                                                                                                                                                                                          | Evidence                                                                                            |
 | --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| F1  | BLOCKER | **P@5 has a hard ceiling of 0.21 that is nowhere stated in the scorecard.** 38 of 40 answerable questions have exactly 1 gold chunk, 2 have 2 → max achievable P@5 = (38·0.2 + 2·0.4)/40 = **0.21**. A reader sees "P@5 = 0.175" and concludes retrieval is near-failure; it is actually **83% of the ceiling**. Only the CHANGELOG notes "100% of theoretical ceiling"; the evaluator does not. | `data/eval/test_50_questions.jsonl`; `data/eval/retrieval_metrics_top5.json`; `notebooks/05` cell 3 |
+| F1  | BLOCKER | **P@5 has a hard ceiling that is nowhere stated in the scorecard (0.2100 on the 50-question set, 0.2050 on the 100-question set).** 38 of 40 answerable questions have exactly 1 gold chunk, 2 have 2 → max achievable P@5 = (38·0.2 + 2·0.4)/40 = **0.21**. A reader sees "P@5 = 0.175" and concludes retrieval is near-failure; it is actually **83% of the ceiling**. Only the CHANGELOG notes "100% of theoretical ceiling"; the evaluator does not. | `data/eval/test_50_questions.jsonl`; `data/eval/retrieval_metrics_top5.json`; `notebooks/05` cell 3 |
 | F2  | BLOCKER | **No notebook has ever been executed.** All 5 notebooks: `execution_count = null`, 0 outputs, 0 stored metrics. The "readability of the metrics" problem starts here — there is nothing on screen to read.                                                                                                                                                                                       | `notebooks/01`–`05`                                                                                 |
 | F3  | HIGH    | **Three independent implementations of key-fact matching** (`_score_key_facts` in runner cell 9, `eval_key_facts` in evaluator cell 3, plus retrieval math in `scripts/09`). They can drift; the paper's numbers then disagree with the notebooks.                                                                                                                                               | `notebooks/03` cell 9, `notebooks/05` cell 3, `scripts/09`                                          |
 | F4  | HIGH    | **Judge is non-deterministic and unvalidated.** Gemini path sets no temperature/config (server default), no retry, no schema validation, no 1–5 clamping; `parsed.get(...)` silently yields `None` → averages quietly become NaN.                                                                                                                                                                | `notebooks/05` cells 2, 5                                                                           |
@@ -105,8 +105,8 @@ Severity: **BLOCKER** = the number as published is misleading or unreproducible;
 | F7  | HIGH    | **Latency is a single end-to-end number** with no stage split (retrieval/rerank/prefill/decode), one sample per question, P95 over n=50, and runs on different GPUs (T4 vs L4) compared without normalization. Mean latency has swung 60.6 s → 37.4 s across runs whose only documented change was the prompt/gate.                                                                              | `notebooks/03` cell 6; `docs/EVALUATION_REPORT_WEB_OUTPUTS.md`                                      |
 | F8  | HIGH    | **No seeds, no version capture.** No `torch.manual_seed`/`random.seed`/`np.random.seed` in any notebook; no `pip freeze`; installs are `!pip -q install -U "transformers>=5.5.0"`.                                                                                                                                                                                                               | all notebooks, cell 1                                                                               |
 | F9  | MEDIUM  | **Inconsistent numeric presentation:** 4 dp for P@5/R@5, 3 dp for judge means, 2 dp for latency, 1 dp for VRAM; mixed `NaN`/`None`/`"-"` for "not applicable"; no `n`, no SD, no units in headers.                                                                                                                                                                                               | `notebooks/05` cells 3, 5, 8                                                                        |
-| F10 | HIGH    | **Course-standard gates are not enforced.** The evaluator silently prefers `test_100_questions.jsonl` when present, which would violate the stated 50-question standard (40/10). Nothing asserts 50/40/10 or `top_k = 5`.                                                                                                                                                                        | `notebooks/05` cell 3; `.agents/rules/ai3-rag-evaluation-requirements.md`                           |
-| F11 | MEDIUM  | **Human validation is a hardcoded list of 20 IDs**, not a stratified sample; the sheet holds 20 × runs rows; "≥ 20%" has no defined denominator; κ only runs if a file happens to exist.                                                                                                                                                                                                         | `notebooks/05` cell 7                                                                               |
+| F10 | HIGH    | **The evaluation set is implicit, so two runs can silently use different question sets.** The evaluator quietly takes `test_100_questions.jsonl` when it exists and `test_50_questions.jsonl` otherwise. Since the course requires a *minimum* of 50 questions (40/10), both sets are legitimate — but `n`, the P@5 ceiling, and the human-validation sample all change with the set, so the choice must be declared and recorded, never inferred. Nothing asserts the floors or `top_k = 5`.                                                                                                                                                                        | `notebooks/05` cell 3; `.agents/rules/ai3-rag-evaluation-requirements.md`                           |
+| F11 | MEDIUM  | **Human validation is a hardcoded list of 20 IDs** (40% of S50 but exactly 20% of S100), not a sample sized to the run; the sheet holds 20 × runs rows; "≥ 20%" has no defined denominator; κ only runs if a file happens to exist.                                                                                                                                                                                                         | `notebooks/05` cell 7                                                                               |
 | F12 | MEDIUM  | **No machine-produced error analysis.** Failure attribution lives in prose in `docs/EVALUATION_REPORT_WEB_OUTPUTS.md`; the evaluator emits no per-question failure class, so the narrative must be re-derived by hand each run.                                                                                                                                                                  | `docs/EVALUATION_REPORT_WEB_OUTPUTS.md` §3.3                                                        |
 | F13 | HIGH    | **Deterministic scoring is entangled with paid API calls** in one notebook, and there is no `tests/` directory, so metric math cannot be regression-tested offline.                                                                                                                                                                                                                              | repo tree                                                                                           |
 | F14 | HIGH    | **Notebooks are generated**; hand edits are lost. No notebook change is durable unless it lands in `scripts/07_generate_notebooks.py`.                                                                                                                                                                                                                                                           | `scripts/07`                                                                                        |
@@ -120,11 +120,28 @@ Severity: **BLOCKER** = the number as published is misleading or unreproducible;
 
 Every metric in every notebook, table, and paper must match this table. Units, denominators, and bounds are part of the definition, not presentation.
 
+### 5.0 Evaluation sets — 50 is a floor, not a fixed size
+
+The course requires a **minimum** of 50 unseen questions (40 answerable / 10 unanswerable). A larger set is allowed and is statistically preferable, so every metric below is defined against the run's *declared* set rather than a hardcoded 50.
+
+| Set | Total | Answerable | Unanswerable | P@5 ceiling | Human sample (≥20%) | Role |
+|---|---|---|---|---|---|---|
+| **S50** | 50 | 40 | 10 | **0.2100** | 10 | Course floor; current default |
+| **S100** | 100 | 80 | 20 | **0.2050** | 20 | Extended set; more power per run |
+
+Contract rules:
+
+1. **Floors, not equality.** Gates check `total ≥ 50`, `answerable ≥ 40`, `unanswerable ≥ 10`, `top_k = 5`. Any larger set passes.
+2. **Always declared.** Every run names its set (`EVAL_SET`) and records the actual counts plus a set hash in the manifest. Implicit selection — "use the 100-file if it happens to exist" — is the defect (F10), not the set itself.
+3. **Never mixed.** Two runs are comparable only on the same set. The scorecard header prints the set name and counts.
+4. **The ceiling travels with the set.** `P@5` is normalized as `P@5 / ceiling`, because the gold-cardinality mix differs: S50 is 38×1 + 2×2, S100 is 78×1 + 2×2.
+5. **Sample size scales.** The human-validation sample is `ceil(0.2 × total)`, floored at 10 questions: 10 on S50, 20 on S100.
+
 ### 5.1 Retrieval
 
 | ID  | Metric                   | Formula                             | Denominator          | Range | Direction | Caveat to print                                                                           |
 | --- | ------------------------ | ----------------------------------- | -------------------- | ----- | --------- | ----------------------------------------------------------------------------------------- |
-| M1  | Precision@5              | `rel/5`                             | 5 retrieved slots    | 0–1   | higher    | **Ceiling = 0.21** on this test set (gold-set size ∈ {1,2}); print `P@5` and `P@5 / 0.21` |
+| M1  | Precision@5              | `rel/5`                             | 5 retrieved slots    | 0–1   | higher    | **Ceiling is set-specific: 0.2100 on S50, 0.2050 on S100** (gold-set size ∈ {1,2}); print `P@5` and `P@5 / ceiling` |
 | M1b | Precision@5 (normalized) | `P@5 / ceiling`                     | ceiling above        | 0–1   | higher    | The headline number for this dataset                                                      |
 | M2  | Recall@5                 | `rel / len(gold)`                   | size of gold set     | 0–1   | higher    | For gold-set size > 5 the metric cannot reach 1 — flag any such question in the audit     |
 | M3  | MRR@5                    | `1 / rank(first gold)`, 0 if absent | —                    | 0–1   | higher    | Only meaningful with the `gold_rank` distribution shown                                   |
@@ -136,10 +153,10 @@ Every metric in every notebook, table, and paper must match this table. Units, d
 |---|---|---|---|---|---|
 | M5 | Key-fact exact match (`KF Exact`) | `1[all key-fact groups matched]` via `kf_match` (§8.2) | answerable & `kf_total > 0` | 0–1 | higher |
 | M6 | Key-fact micro-recall (`KF Micro`) | `Σmatched / Σkf_total` | all groups | 0–1 | higher |
-| M7 | RAGAS Context Precision / Recall | RAGAS, judge LLM + embeddings | 40 answerable | 0–1 | higher |
-| M8 | RAGAS Faithfulness | RAGAS | 40 answerable | 0–1 | higher |
-| M9 | RAGAS Answer Relevancy / Correctness | RAGAS | 40 answerable | 0–1 | higher |
-| M10 | Judge Completeness / Clarity (1–5) | rubric score, integer | 40 answerable | 1–5 | higher |
+| M7 | RAGAS Context Precision / Recall | RAGAS, judge LLM + embeddings | n_answerable (S50: 40, S100: 80) | 0–1 | higher |
+| M8 | RAGAS Faithfulness | RAGAS | n_answerable (S50: 40, S100: 80) | 0–1 | higher |
+| M9 | RAGAS Answer Relevancy / Correctness | RAGAS | n_answerable (S50: 40, S100: 80) | 0–1 | higher |
+| M10 | Judge Completeness / Clarity (1–5) | rubric score, integer | n_answerable (S50: 40, S100: 80) | 1–5 | higher |
 | M11 | Judge–human agreement | quadratic Cohen's κ + within-±1 rate | scored human sample | −1…1 / 0–1 | higher |
 
 ### 5.3 Hallucination, abstention, efficiency
@@ -148,7 +165,7 @@ Every metric in every notebook, table, and paper must match this table. Units, d
 |---|---|---|---|---|---|---|
 | M12 | CAR (system) | `1[abstained]` | 10 unanswerable | 0–1 | higher | Includes retrieval-gate abstentions |
 | M12b | CAR (model-only) | `1[abstention_source == "model"]` | 10 unanswerable | 0–1 | higher | Never merged with M12 |
-| M13 | FAR (over-abstention) | `1[abstained]` | 40 answerable | 0–1 | lower | Must be shown next to M12 or CAR is meaningless |
+| M13 | FAR (over-abstention) | `1[abstained]` | n_answerable (S50: 40, S100: 80) | 0–1 | lower | Must be shown next to M12 or CAR is meaningless |
 | M14 | Latency mean / median / P95 / max | `perf_counter`, warmup excluded | all questions | seconds | lower | Stage breakdown required (§7.1) |
 | M15 | Peak VRAM | `max_memory_allocated` after `reset_peak_memory_stats` | per run | MiB | lower | Per-query peak and run peak are different numbers; label which |
 | M16 | Throughput / cost | `questions/min`, `GPU-minutes`, judge tokens + USD | run | — | lower | Required for the paper's efficiency claim |
@@ -165,16 +182,16 @@ Replace the current 17-column single table (`notebooks/05` cell 3) with four cle
 
 | Block                                        | Contents                                                               | Notes                                                            |
 | -------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **A. Retrieval (`n=40`)**                    | P@5, P@5/ceiling, R@5, MRR@5, Hit@1, Hit@5                             | Ceiling line printed directly under the header                   |
-| **B. Answer quality (`n=40`)**               | KF Exact, KF Micro, 5 RAGAS metrics, Judge Completeness, Judge Clarity | Judge metrics in a 1–5 column group, visually distinct           |
-| **C. Safety & abstention (`n=40` / `n=10`)** | CAR (sys), CAR (model), FAR, abstention confusion counts               | Counts printed before rates: 8/10 abstained, 4/40 over-abstained |
+| **A. Retrieval (`n = answerable`)**                    | P@5, P@5/ceiling, R@5, MRR@5, Hit@1, Hit@5                             | Ceiling line printed directly under the header                   |
+| **B. Answer quality (`n = answerable`)**               | KF Exact, KF Micro, 5 RAGAS metrics, Judge Completeness, Judge Clarity | Judge metrics in a 1–5 column group, visually distinct           |
+| **C. Safety & abstention (`n = answerable` / `n = unanswerable`)** | CAR (sys), CAR (model), FAR, abstention confusion counts               | Counts printed before rates: 8/10 abstained, 4/40 over-abstained |
 | **D. Efficiency**                            | mean/median/P95 latency, peak VRAM (run), throughput, cost             | Units in the header: `Latency P95 (s)`                           |
 
 ### 6.2 Presentation rules
 
 1. **Precision:** 3 decimals for all 0–1 rates, 1 decimal for 1–5 judge scores, 1 decimal for seconds, integer MiB for VRAM, integer tokens. No exceptions per cell.
 2. **`n` everywhere:** every block states `n`; every per-run row shows the `n` actually contributing (after NaN drop).
-3. **Dispersion:** mean ± SD, plus bootstrap 95% CI (1,000 resamples, seeded) for every 0–1 rate. `n=40` is small; means alone over-claim.
+3. **Dispersion:** mean ± SD, plus bootstrap 95% CI (1,000 resamples, seeded) for every 0–1 rate. `n = 40`–`80` is small; means alone over-claim.
 4. **Best value in bold**, second-best with a marker; ties marked "=".
 5. **Delta column** against a declared baseline run (e.g. `qwen35_8bit` SFT v1), not against an unnamed "previous".
 6. **Comparability banner** above every multi-run table: GPU, precision, adapter version, retrieval cache hash. Runs on a T4 and an L4 must not be silently averaged together.
@@ -216,7 +233,7 @@ Rules: one CUDA warmup request excluded from all statistics (already present —
 
 ### 7.2 Repeated measurement for the headline latency
 
-n=1 per question cannot support a P95. Spec: a **latency sub-suite** of 10 fixed questions (`LATENCY_IDS`) × 3 repeats, warmup excluded, report median and IQR; the full 50-question pass stays at n=1 and is labelled "single-pass, end-to-end". Both numbers appear in Block D with their own `n`.
+n=1 per question cannot support a P95. Spec: a **latency sub-suite** of 10 fixed questions (`LATENCY_IDS`) × 3 repeats, warmup excluded, report median and IQR; the full pass (50 or 100 questions) stays at n=1 and is labelled "single-pass, end-to-end". Both numbers appear in Block D with their own `n`.
 
 ### 7.3 Hardware comparability
 
@@ -273,11 +290,11 @@ Pin `ragas`, `datasets`, `langchain-*` versions in a lockfile; set `raise_except
 
 ### 8.6 Human validation
 
-Programmatic stratified sample (by `category` and `is_answerable`), sized as `ceil(0.2 × N_questions)`, with the denominator stated in the sheet and the report; blind system labels (`System_A`/`System_B`, mapping file kept out of the published repo); κ, within-±1 agreement, and an adjudication rule for disagreements > 1 point; a `scored`/`pending` status column so "≥ 20%" is auditable rather than asserted.
+Programmatic stratified sample (by `category` and `is_answerable`), sized as `ceil(0.2 × N_total)` (10 on S50, 20 on S100, never below the course floor of 10), with the denominator stated in the sheet and the report; blind system labels (`System_A`/`System_B`, mapping file kept out of the published repo); κ, within-±1 agreement, and an adjudication rule for disagreements > 1 point; a `scored`/`pending` status column so "≥ 20%" is auditable rather than asserted.
 
 ### 8.7 Requirement gates (F10)
 
-The evaluator must hard-fail, before computing anything, if: question count ≠ the selected standard (50 → 40 answerable / 10 unanswerable), `top_k ≠ 5`, gold IDs are not present in the index, any prediction ID is missing or duplicated across runs, or RAGAS/judge produced no scores while claiming to. The 50-question standard and the 100-question suite are **different deliverables**; the notebook must require an explicit `STANDARD = "50" | "100"` choice rather than silently preferring the larger file.
+The evaluator must hard-fail, before computing anything, if: the declared evaluation set is missing, its counts fall below the course floors (`total ≥ 50`, `answerable ≥ 40`, `unanswerable ≥ 10`), `top_k ≠ 5`, gold IDs are not present in the index, any prediction ID is missing or duplicated across runs, or RAGAS/judge produced no scores while claiming to. **50 is a floor, not a fixed size:** `test_100_questions.jsonl` (`100/80/20`) is a legitimate and statistically stronger choice, so gates compare against the floors and the run's own declared counts, never against a hardcoded 50. The notebook must require an explicit choice (`EVAL_SET = "S50" | "S100"`, or any custom set carrying its own metadata) and record it with the run — a set may never be selected implicitly, because `n`, the P@5 ceiling, and the human sample size all move with it.
 
 ---
 
@@ -289,7 +306,7 @@ Every notebook change lands in `scripts/07_generate_notebooks.py` and is regener
 
 ### 9.2 Parameter cell
 
-Each notebook gets one tagged `parameters` cell (`papermill`/Jupyter tags) covering `MODEL_ID`, `PRECISION`, `USE_LORA`, `SPLIT`, `STANDARD`, `SEED`, `MAX_NEW_TOKENS`, `JUDGE_PROVIDER`, `USE_CACHE`. No hand-editing of literals deeper in the notebook.
+Each notebook gets one tagged `parameters` cell (`papermill`/Jupyter tags) covering `MODEL_ID`, `PRECISION`, `USE_LORA`, `SPLIT`, `EVAL_SET`, `SEED`, `MAX_NEW_TOKENS`, `JUDGE_PROVIDER`, `USE_CACHE`. No hand-editing of literals deeper in the notebook.
 
 ### 9.3 Seeds and version capture
 
@@ -305,7 +322,7 @@ Ship each notebook at least once **executed top-to-bottom**, with outputs kept u
 
 ### 9.6 Runtime and determinism budget
 
-Target ceiling per notebook (warm Colab session): trainers ≤ 25 min, runners ≤ 45 min for 50 questions, evaluator ≤ 6 min excluding judge/RAGAS API latency. Any cell exceeding 60 s prints progress (already true for the runner — extend to the evaluator).
+Target ceiling per notebook (warm Colab session): trainers ≤ 25 min, runners ≤ 45 min per 50 questions (scale for larger sets), evaluator ≤ 6 min excluding judge/RAGAS API latency. Any cell exceeding 60 s prints progress (already true for the runner — extend to the evaluator).
 
 ---
 
@@ -339,7 +356,7 @@ One screen, three parts: **What changed** (config diff vs baseline, one line per
 
 ### 11.1 Run manifest (new) — `eval_reports/<run_id>/run_manifest.json`
 
-`run_id` (`<model_slug>_<precision>_<adapter>_<standard>_<utcstamp>`), git SHA, model id + revision, adapter path + hash, precision, quantization, `USE_LORA`, prompt version hash, retrieval config + index manifest hash, `STANDARD`, `top_k`, GPU, versions block, seeds, judge model + prompt hash, `--no-cache` flag, start/end timestamps, artifact paths. `"status": "ok" | "partial" | "skipped"` with a reason.
+`run_id` (`<model_slug>_<precision>_<adapter>_<evalset>_<utcstamp>`), git SHA, model id + revision, adapter path + hash, precision, quantization, `USE_LORA`, prompt version hash, retrieval config + index manifest hash, `EVAL_SET` plus its counts (`total`/`answerable`/`unanswerable`) and set hash, `top_k`, GPU, versions block, seeds, judge model + prompt hash, `--no-cache` flag, start/end timestamps, artifact paths. `"status": "ok" | "partial" | "skipped"` with a reason.
 
 ### 11.2 Stable artifact set per run
 
@@ -366,7 +383,7 @@ No `NaN`/`Infinity` (`F6`): use `null` and a sibling `"n_a_reason"`. Every file 
 
 A change is "done" only when all of the following hold:
 
-1. `scorecard.csv` for a 50-question run shows Blocks A–D, each with `n`, SD, and the P@5 ceiling note; `P@5 / 0.21` is displayed.
+1. `scorecard.csv` for a declared evaluation set shows Blocks A–D, each with `n`, SD, and that set's P@5 ceiling (0.2100 on S50, 0.2050 on S100); `P@5 / ceiling` is displayed.
 2. No table anywhere prints a bare `NaN`; `n/a` always carries a reason.
 3. Deterministic metrics are computed by the shared module and are **identical** whether produced by the runner or the evaluator (byte-level CSV equality on the same preds file).
 4. `pytest tests/` covers: P@5 with < 5 retrieved, de-duplicated IDs, `R@5` with `|gold| > 5`, `kf_match` normalization cases (`₱1,000` vs `1000`, `90 days` vs `90-day`), NaN policy, and the `is_answerable`-missing error.
@@ -408,10 +425,10 @@ Sequencing note: P0 must precede any new benchmark run, otherwise the paper will
 
 **Open questions for the group**
 
-1. **50 vs 100 questions** — the course standard is 50 (40/10); the 100-question suite exists. Which one is the paper's primary table, and does the 100-question run need its own standard waiver note?
+1. ~~**50 vs 100 questions**~~ — **Resolved (2026-12-01):** 50 is the *minimum*; larger sets are permitted and preferred for statistical power. Remaining choice: whether the paper's primary table reports S50 or S100. Whichever is used, every compared run must share that set, and the matching ceiling (0.2100 vs 0.2050) must be printed with it.
 2. **Judge model** — Gemini 2.5 Flash vs OpenAI mini: one judge for all runs, and what is the budget for re-scoring?
 3. **Latency sub-suite** — 10 questions × 3 repeats is ~30 extra generations; acceptable on L4?
-4. **Human validation** — who scores, and is the 20-question sample per run or shared across runs?
+4. **Human validation** — who scores, and is the `ceil(0.2 × total)` sample taken per run or shared across runs (10 on S50, 20 on S100)?
 5. **Adapter weights** — keep out of git (current choice) and host on Hugging Face Hub / release asset? The `adapters/*/README` pointers would then be canonical.
 
 ---
@@ -419,18 +436,19 @@ Sequencing note: P0 must precede any new benchmark run, otherwise the paper will
 ## Appendix A — Target scorecard layout (mock)
 
 ```text
-A. RETRIEVAL  (n = 40 answerable; ceiling P@5 = 0.21 because |gold| = 1 for 38 questions)
+A. RETRIEVAL  (S50: n = 40 answerable; ceiling P@5 = 0.2100 because |gold| = 1 for 38 questions)
 +---------+-------+----------------+-------+-------+--------+--------+--------+
 | Run     | GPU   | P@5            | P@5/c | R@5   | MRR@5  | Hit@1  | Hit@5  |
 +---------+-------+----------------+-------+-------+--------+--------+--------+
 | SFT v2  | L4    | 0.175 ± 0.02   | 0.833 | 0.825 | 0.721  | 0.650  | 0.825  |
 | base    | L4    | 0.168 ± 0.02   | 0.800 | 0.800 | 0.690  | 0.625  | 0.800  |
 +---------+-------+----------------+-------+-------+--------+--------+--------+
-  Footnote: P@5 = rel/5; ceiling 0.21 = (38x0.2 + 2x0.4)/40. SD = population SD; CIs in scorecard.csv.
+  Footnote: P@5 = rel/5. Ceiling = (Σ min(|gold|,5)/5) / n_answerable: S50 = (38x0.2 + 2x0.4)/40 = 0.2100;
+  S100 = (78x0.2 + 2x0.4)/80 = 0.2050. SD = population SD; CIs in scorecard.csv.
 ```
 
 ```text
-C. SAFETY & ABSTENTION   (unanswerable n = 10 | answerable n = 40)
+C. SAFETY & ABSTENTION   (S50: unanswerable n = 10 | answerable n = 40)
   CAR (system)   8/10 = 0.800   [gate 5, model 3]
   CAR (model)    3/10 = 0.300
   FAR            4/40 = 0.100   <- over-abstention on answerable questions
