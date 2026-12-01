@@ -1,0 +1,104 @@
+# ===========================================================================
+# AI3 - reproducible-source rules
+# ---------------------------------------------------------------------------
+# Goal: GitHub only carries what is needed to REBUILD every artifact in this
+# folder. Keep source, config, docs, small text/metadata and final result
+# files. Drop weights, build artifacts, third-party material and junk.
+# Nothing here is deleted from disk - only kept out of git.
+# ===========================================================================
+
+# --- Local Python environments --------------------------------------------
+.venv/
+.venv-*/
+venv/
+env/
+
+# --- Python / Jupyter caches ----------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# --- Editor / OS junk ------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+~$*
+
+# --- Secrets & local config ------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+
+# --- Logs, temp files, archives -------------------------------------------
+*.log
+*.tmp
+_tmp_*
+_test_*
+*.rar
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.bundle
+
+# --- Model weights ---------------------------------------------------------
+# GitHub hard-rejects any file over 100 MB; a single LoRA weight is ~130 MB.
+# Weights stay out; adapter_config.json and train_val_curves.png stay in so
+# each adapter is still documented and re-trainable / re-downloadable.
+models/
+adapters/**/*.safetensors
+adapters/**/*.bin
+adapters/**/*.pt
+adapters/**/*.ckpt
+*.safetensors
+*.onnx
+*.gguf
+
+# --- Hybrid index build artifacts -----------------------------------------
+# Rebuild: python scripts/06_build_hybrid_index.py
+# index_manifest.json and retrieval_smoke_test.json stay tracked as provenance.
+data/index/*.npy
+data/index/*.jsonl
+data/index/bm25_tokens.json
+*_embeddings.npy
+
+# --- Large generated SFT splits -------------------------------------------
+# Rebuild: python scripts/03_generate_sft.py
+# data/sft/master_sft.jsonl is the canonical dataset and stays tracked.
+data/sft/qwen35/*.jsonl
+data/sft/gemma4/*.jsonl
+
+# --- Derived PDF crops -----------------------------------------------------
+# Rebuild: python scripts/01_extract_pdfs.py
+data/extracted/*.pdf
+
+# --- Colab packaging -------------------------------------------------------
+# Rebuild: python scripts/08_prepare_colab_upload.py (README stays tracked)
+colab_upload/0*/
+colab_upload/bundles/
+
+# --- Run dumps and stray duplicates at repo root ---------------------------
+Web Outputs/
+/01_Train_Qwen35_4B_LoRA.ipynb
+/02_Train_Gemma4_E4B_LoRA.ipynb
+/03_Run_Qwen35_4B_RAG.ipynb
+/04_Run_Gemma4_E4B_RAG.ipynb
+/test_50_questions.jsonl
+
+# --- Third-party course material ------------------------------------------
+# Sample/ ships the instructor's lab notebooks ("redistribution strictly
+# prohibited") plus the LIAR dataset. Kept on disk, never redistributed.
+Sample/
+
+# --- Notebook execution noise ---------------------------------------------
+*.nbconvert.ipynb

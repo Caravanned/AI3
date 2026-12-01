@@ -1,0 +1,151 @@
+{
+  "total_questions": 50,
+  "device_used": "cpu",
+  "elapsed_seconds": 1024.18,
+  "stage1_hybrid_rrf_top5": {
+    "answerable_count": 40,
+    "precision_at_5": 0.175,
+    "recall_at_5": 0.825,
+    "mrr_at_5": 0.7208,
+    "hit_at_1_rate": 0.65,
+    "hit_at_5_rate": 0.825,
+    "partial_or_full_misses": [
+      {
+        "id": "t05",
+        "gold": [
+          "comres11086_SECTION_6_part1"
+        ],
+        "top5": [
+          "comres11086_SECTION_21_part2",
+          "comres11086_SECTION_21_part1",
+          "comres11086_SECTION_24",
+          "comres11086_SECTION_21_part3",
+          "comres11086_SECTION_11_part3"
+        ]
+      },
+      {
+        "id": "t20",
+        "gold": [
+          "comres11076_ARTICLE_VI_SEC_36"
+        ],
+        "top5": [
+          "comres11086_SECTION_1_part2",
+          "comres11086_SECTION_1_part4",
+          "comres11086_SECTION_37",
+          "comres11076_ANNEX_B_Election_Day_part7",
+          "comres11086_SECTION_1_part3"
+        ]
+      },
+      {
+        "id": "t23",
+        "gold": [
+          "comres11076_ARTICLE_VI_SEC_30"
+        ],
+        "top5": [
+          "comres11076_ARTICLE_II_SEC_4",
+          "comres11076_ARTICLE_VI_SEC_32",
+          "comres11076_ARTICLE_VI_SEC_34",
+          "comres11076_ARTICLE_VI_SEC_36",
+          "comres11076_ARTICLE_VI_SEC_29"
+        ]
+      },
+      {
+        "id": "t24",
+        "gold": [
+          "comres11076_ARTICLE_VI_SEC_32"
+        ],
+        "top5": [
+          "comres11076_ARTICLE_II_SEC_4",
+          "comres11076_ARTICLE_XII_SEC_96_part1",
+          "comres11076_ARTICLE_II_SEC_10_part2",
+          "comres11076_ARTICLE_XI_SEC_87",
+          "comres11076_ARTICLE_VI_SEC_35"
+        ]
+      },
+      {
+        "id": "t28",
+        "gold": [
+          "comres11076_ARTICLE_X_SEC_80"
+        ],
+        "top5": [
+          "comres11076_ARTICLE_VI_SEC_32",
+          "comres11076_ARTICLE_VI_SEC_33",
+          "comres11076_ANNEX_F_1_part1",
+          "comres11076_ARTICLE_VI_SEC_39",
+          "comres11076_ARTICLE_X_SEC_81"
+        ]
+      },
+      {
+        "id": "t34",
+        "gold": [
+          "const1987_IX_Sec_1_3"
+        ],
+        "top5": [
+          "comres11076_ARTICLE_XIII_Signatories_Certification",
+          "comres11076_ARTICLE_VI_SEC_40",
+          "comres11086_Signatories_Certification",
+          "const1987_IX_Sec_1_2",
+          "comres11086_SECTION_15"
+        ]
+      },
+      {
+        "id": "t39",
+        "gold": [
+          "const1987_V_Sec_1"
+        ],
+        "top5": [
+          "comres11076_ANNEX_D_D_1_part1",
+          "comres11086_SECTION_11_part4",
+          "const1987_X_Sec_19",
+          "comres11076_ANNEX_D_D_1_part2",
+          "const1987_X_Sec_8"
+        ]
+      }
+    ]
+  },
+  "stage2_hybrid_rrf_plus_reranker_top5": {
+    "answerable_count": 40,
+    "precision_at_5": 0.205,
+    "recall_at_5": 0.975,
+    "mrr_at_5": 0.8958,
+    "hit_at_1_rate": 0.825,
+    "hit_at_5_rate": 0.975,
+    "partial_or_full_misses": [
+      {
+        "id": "t24",
+        "gold": [
+          "comres11076_ARTICLE_VI_SEC_32"
+        ],
+        "top5": [
+          "comres11076_ARTICLE_XI_SEC_87",
+          "comres11076_ARTICLE_XII_SEC_96_part1",
+          "comres11076_ARTICLE_VI_SEC_35",
+          "comres11076_ARTICLE_II_SEC_4",
+          "comres11076_ARTICLE_XII_SEC_97_part2"
+        ]
+      }
+    ]
+  },
+  "score_distributions": {
+    "answerable_max_dense_min_med_max": [
+      0.455,
+      0.6533,
+      0.8161
+    ],
+    "unanswerable_max_dense_min_med_max": [
+      0.4325,
+      0.5692,
+      0.6221
+    ],
+    "answerable_max_rerank_min_med_max": [
+      -6.9626,
+      1.8158,
+      7.5855
+    ],
+    "unanswerable_max_rerank_min_med_max": [
+      -6.1401,
+      -3.6007,
+      -0.6987
+    ]
+  }
+}

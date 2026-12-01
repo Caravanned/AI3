@@ -1,0 +1,48 @@
+# Changelog — Philippine Voting Process Helper NLP (`Botobot / Group 6`)
+
+All notable changes to the corpus pipeline, hybrid index, SFT datasets, Colab notebooks, evaluation suite, and documentation are tracked in this file.
+
+---
+
+## [Unreleased]
+
+### Planned
+- Run the paired 2×2 `16-bit` vs. `8-bit` evaluation on `test_100_questions.jsonl` using the new **SFT v2** adapters on `NVIDIA L4`.
+- Execute [`notebooks/05_Evaluate_RAGAS_and_Judge.ipynb`](notebooks/05_Evaluate_RAGAS_and_Judge.ipynb) for RAGAS, independent LLM-as-a-Judge, blinded `>= 20%` human validation (Cohen's κ), and IEEE paper tables.
+
+---
+
+## [2026-11-26] — SFT v2 Retraining, Base Ablation, 100-Question Benchmark & Evaluation Suite (`05`)
+
+### Added
+- **SFT v2 Dataset (`485a50b`):** Upgraded [`scripts/03_generate_sft.py`](scripts/03_generate_sft.py) & [`04_verify_and_export.py`](scripts/04_verify_and_export.py) to **75% RAG-context** (`[1]`–`[3]` with distractors, concise answers, inline citations) + **18% hard-negative abstention** + **7% closed-book** (`543` train / `82` val across `213`/`22` disjoint `section_key`s, `0` audit rejections, `0` leakage).
+- **Base (`USE_LORA=False`) Ablation Study (`data/eval/qwen35_8bit_nolora_ablation_preds.jsonl`):** Ran `Qwen/Qwen3.5-4B` (`8-bit`, `USE_LORA=False`, new reranker gate + concise prompt) on the 50-Q `L4` cache: `87.5%` exact `key_facts`, **`90.0%` flagged / `100%` true semantic CAR**, `90.0%` inline `[1]`–`[5]` citations, `37.4s` avg latency (vs. SFT v1's `92.5%` `key_facts`, `100%` legal citations, `30%` CAR, `60.6s`).
+- **SFT v2 3-Epoch 8-Bit LoRA Adapters (Colab `T4`):**
+  - `Qwen/Qwen3.5-4B` v2 ([`adapters/qwen35_4b_lora_8bit_v2/`](adapters/qwen35_4b_lora_8bit_v2)): **`eval_loss=0.1853`** (down from `0.4987`), **`val_token_acc=95.89%`** (up from `88.84%`), `10,081 MiB` peak VRAM, `train_val_curves.png` + 3/3 Priority-0 RAG sanity checks passed.
+  - `google/gemma-4-E4B-it` v2 ([`adapters/gemma4_e4b_lora_8bit_v2/`](adapters/gemma4_e4b_lora_8bit_v2)): **`eval_loss=0.1171`** (down from `0.5422`), **`val_token_acc=97.51%`** (up from `88.35%`), `13,903 MiB` peak VRAM, `train_val_curves.png` + 3/3 Priority-0 RAG sanity checks passed.
+- **Trainer Improvements (`485a50b`):** Added `EarlyStoppingCallback(patience=1)`, `weight_decay=0.01`, `max_grad_norm=1.0`, `activation_checkpointing_enable`, and **Priority-0 RAG-grounded Cell 8 sanity checks** to Trainers `01` & `02`.
+- **100-Question Evaluation Benchmark (`1953d55`):** Created [`data/eval/test_100_questions.jsonl`](data/eval/test_100_questions.jsonl) (`80` answerable `t01`–`t80` + `20` unanswerable `u01`–`u20`, `80` EN / `20` TL, `0` invalid `gold_chunk_ids`) via [`scripts/10_build_test_100_questions.py`](scripts/10_build_test_100_questions.py).
+- **Evaluation Suite Notebook (`9bb4f34`):** Built [`notebooks/05_Evaluate_RAGAS_and_Judge.ipynb`](notebooks/05_Evaluate_RAGAS_and_Judge.ipynb) covering deterministic metrics, full per-question Q&A + metrics tables, RAGAS (5 metrics on answerable questions), independent LLM-as-a-Judge (`1–5`), blinded `>= 20%` human validation Excel export + weighted Cohen's κ, and IEEE Markdown/LaTeX table export.
+- **Web Outputs Diagnostic Report (`6947067`, `2be3bbe`, `990311e`):** Audited `Web Outputs/` (`Qwen/Qwen3.5-4B` `8-bit` + LoRA on `NVIDIA L4`: `92.5%` exact `key_facts`, `100%` `Recall@5` on L4 cache, `30%` CAR due to retrieval-gate `AND` bug, `60.59s` mean latency) in [`docs/EVALUATION_REPORT_WEB_OUTPUTS.md`](docs/EVALUATION_REPORT_WEB_OUTPUTS.md) with exact clickable code line links.
+- **Canonical Frozen Top-5 Retrieval Cache (`ab90c04`, `9bb4f34`):** Pre-generated [`data/eval/frozen_top5_cache.jsonl`](data/eval/frozen_top5_cache.jsonl) and promoted the `L4` (`cand=20, len=1024`) snapshot achieving **`100.0%` `Recall@5`** and **`0.2100` `Precision@5`** (100% of theoretical ceiling).
+- **50-Question Verified Eval Set (`e77c95b`):** Audited and staged [`data/eval/test_50_questions.jsonl`](data/eval/test_50_questions.jsonl) (`40` answerable + `10` unanswerable, `0` invalid `gold_chunk_ids`).
+- **Colab Web Upload-First Workflow (`7b1b5e3`):** Added [`scripts/08_prepare_colab_upload.py`](scripts/08_prepare_colab_upload.py) and `colab_upload/` (per-notebook folders + 1-click `.zip` bundles + auto-download of outputs, with Google Drive as automatic fallback).
+- **Full 3-Epoch 8-Bit LoRA Adapters (`af83ad5`):** Completed full 3-epoch 8-bit LoRA training on Colab `Tesla T4`:
+  - `Qwen/Qwen3.5-4B`: `eval_loss=0.4987`, `88.84%` val token acc, `9,023.5 MiB` peak VRAM, `81.04 MB` adapter ([`adapters/qwen35_4b_lora_8bit/`](adapters/qwen35_4b_lora_8bit)).
+  - `google/gemma-4-E4B-it`: `eval_loss=0.5422`, `88.35%` val token acc, `13,898.6 MiB` peak VRAM, `133.14 MB` adapter ([`adapters/gemma4_e4b_lora_8bit/`](adapters/gemma4_e4b_lora_8bit)).
+
+### Changed
+- **Transparent Notebook Outputs (`9bb4f34`, `1953d55`):** Added `LiveProgressCallback` (per-step loss/LR/VRAM/ETA) + `train_val_curves.png` to Trainers `01`–`02`; added live per-question `Q:`/`A:` + metrics printouts and full 100-row DataFrame display (`max_colwidth=None`) to Runners `03`–`04` and Evaluator `05`.
+- **Runner Methodology Fixes (`9bb4f34`):** Fixed Cell 6 abstention gate to be reranker-primary (`max_rerank < -2.0`), expanded `is_abstention()`, added `repetition_penalty=1.08`, `max_new_tokens=320`, 1-query CUDA warmup, empty Markdown table row stripping, and concise + inline `[1]`–`[5]` citation prompt.
+- **Documentation & Monitoring (`8282cb8`, `9bb4f34`):** Synced [`docs/NOTEBOOKS_TRAINER_RUNNER_SPEC.md`](docs/NOTEBOOKS_TRAINER_RUNNER_SPEC.md), [`docs/RAG_INDEXING_EMBEDDING_SPEC.md`](docs/RAG_INDEXING_EMBEDDING_SPEC.md), and [`AI3_Progress_Monitoring - GROUP 6.xlsx`](AI3_Progress_Monitoring%20-%20GROUP%206.xlsx).
+
+---
+
+## [2026-11-25] — Corpus Remediation, 551-Chunk Hybrid Index, Local Models & Initial Colab Notebooks
+
+### Added
+- **Initial Baseline Pipeline (`f0f48a0`):** Phase 1–2 extraction, cleaning, chunking, SFT generation/export scripts (`01`–`05`), workspace rules (`.agents/rules/`), and initial monitoring workbook.
+- **GPU OCR Remediation (`f54f02b`, `a162d53`):** Remediated 58 scan-damaged pages across `comres_11076` (46 pp.) and `comres_11086` (12 pp.) on local RTX 5070 via `onnxruntime-gpu==1.32.0` + CUDA 13 + Docling RapidOCR, achieving `42/42` and `103/103` section continuity (`SEC. 15` Watchers, `SECTION 7`, `SECTION 40` recovered) with `0` stripped lines and `0` typos/non-ASCII.
+- **Refined Hierarchical Chunking (`dd05434`):** Sub-split oversized legal tables by category banner with repeated headers + `Table Summary:` and merged 13 orphan intros → **551 verified chunks** (`max=3,015`, `p95=2,195` chars) and **480 SFT v1 examples** (`431` train / `49` val, `0` section leakage).
+- **Portable Hybrid Index & Model Downloads (`ff7aef3`, `45570e9`):** Built [`data/index/`](data/index) (`BAAI/bge-m3` `[551, 1024]` CLS L2-norm + `BM25Okapi` RRF `k=60`; 5/5 smoke tests passing) and downloaded all 4 HF models locally (`27.90 GB`, gitignored).
+- **Colab Notebooks & T4 8-Bit Smoke Tests (`d22ff90`, `d7cb198`, `f753f5c`, `37a7dfa`, `303428a`, `defad00`):** Authored [`scripts/07_generate_notebooks.py`](scripts/07_generate_notebooks.py), generated Notebooks `01`–`04`, verified 5-step 8-bit LoRA runs on Colab `T4` (`transformers 5.24.1`), and baked in 5 runtime guardrails (`warmup_steps`, post-`SFTTrainer` FP32 LoRA cast, `attn_implementation=None` for `Gemma4AudioModel`, bypassing Gemma 4 Per-Layer Embedding FP32 upcast + `language_model` regex, and silencing `MatMul8bitLt` log spam).
