@@ -12,6 +12,23 @@ All notable changes to the corpus pipeline, hybrid index, SFT datasets, Colab no
 
 ---
 
+## [2026-12-01] — Source-Only Repository Packaging & Metrics/Quality Spec Sheet
+
+### Added
+- **Metrics, Performance & Quality Spec ([docs/METRICS_READABILITY_AND_QUALITY_SPEC.md](docs/METRICS_READABILITY_AND_QUALITY_SPEC.md)):** Specification only — **no implementation in this change**. Covers (1) a metric contract with denominators, bounds, and ceiling caveats (M0–M16); (2) a four-block scorecard replacing the current 17-column table; (3) stage-split latency/VRAM/throughput/cost instrumentation and content-addressed judge/RAGAS caches; (4) evaluator correctness hardening (shared scoring module, key-fact normalization, judge determinism/schema/retries, RAGAS `id`-join, requirement gates, human-validation sampling); (5) notebook reproducibility (generator-as-source-of-truth, parameter cells, seeds, version capture, execution evidence); (6) a machine-assigned failure taxonomy plus stage/abstention matrices; (7) run-manifest and artifact schemas, acceptance criteria, and a P0–P3 plan.
+- **Finding catalogue (F1–F17):** Documents that `Precision@5` has a hard ceiling of `0.21` on the 50-question set (`38` of `40` answerable questions have a single gold chunk), so the reported `P@5 = 0.175` is `83%` of the ceiling; that all five notebooks ship unexecuted (`execution_count = null`, `0` outputs); that key-fact matching is implemented three times; that the Gemini judge runs without an explicit temperature, schema validation, or retries; that RAGAS results are joined by row order; that three metric JSONs contain invalid `NaN` literals; and that the evaluator prefers `test_100_questions.jsonl` over the required 50-question standard without a gate.
+- **Sample P.A. notebook review:** Adopt/avoid tables for `Sample/P_A_1_1`–`P_A_1_3` (adopt `enforce_reproducibility()`, `classification_report` tables, confidence-bucketed error analysis; avoid test-set re-fitting, tick labels from `report.keys()`, undefined `train()`, empty cells, inline API keys, and unexecuted notebooks).
+
+### Changed
+- **Repository packaged as source-only (`0d87503`):** [.gitignore](.gitignore) rewritten so GitHub carries only what is needed to recreate the project — extraction/chunking/SFT/index/eval scripts, notebooks `01`–`05`, spec/report docs, corpus source PDFs, adapter configs + training curves, `master_sft.jsonl`, extracted text, and final eval results (**64 files, 45.4 MB**, largest file `33.4 MB`).
+- **History rebuilt to satisfy GitHub limits:** The previous 25-commit history (442 MB, including four `adapter_model.safetensors` blobs of `81`–`133 MB` that would be rejected outright by GitHub's 100 MB per-file cap) was replaced with a single clean root commit; the old history is preserved locally at `C:/Users/null/Downloads/AI3-git-backup-20261201/.git`. Remote `origin` reattached to `github.com/Caravanned/AI3`. **Not pushed** — local commit only, per [.agents/rules/git-auto-commit.md](.agents/rules/git-auto-commit.md).
+- **Excluded from publication (still on disk):** LoRA `.safetensors` weights, downloaded HF models (`models/`), hybrid-index binaries (`data/index/*.npy`, `bm25_tokens.json`, `chunks_index.jsonl`), per-model SFT splits, derived PDF crops, Colab bundles, run dumps (`Web Outputs/`), root-level notebook duplicates, and `Sample/` (instructor IP + LIAR dataset).
+
+### Fixed
+- Removed the `.DS_Store`/archive/log/editor-junk classes of files from version control paths that previously allowed them.
+
+---
+
 ## [2026-11-26] — SFT v2 Retraining, Base Ablation, 100-Question Benchmark & Evaluation Suite (`05`)
 
 ### Added
