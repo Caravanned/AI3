@@ -123,7 +123,7 @@ def main() -> None:
 
     readme = """# Colab Web Upload Folder (`colab_upload/`)
 
-All 4 Group 6 notebooks in `notebooks/` now use **Colab Web Upload First** (`INPUT_MODE = "upload"`), with **Google Drive (`/content/drive/MyDrive/AI3_Botobot/`) as an automatic fallback** if you cancel the upload dialog or set `INPUT_MODE = "drive"`.
+All 4 Group 6 notebooks in `notebooks/` now use **Colab Web Upload First** (`INPUT_MODE = "upload"`), with **Google Drive (`/content/drive/MyDrive/AI_3_BotoGuard/`) as an automatic fallback** if you cancel the upload dialog or set `INPUT_MODE = "drive"`.
 
 ## How to Run Any Notebook in Google Colab Web
 
@@ -141,7 +141,7 @@ All 4 Group 6 notebooks in `notebooks/` now use **Colab Web Upload First** (`INP
 ## Automatic Output Download & Refreshing Bundles
 
 - **Auto-download:** In upload mode, Trainer Cell 7 automatically zips and downloads your trained adapter (`*.zip`), and Runner Cell 10 downloads your 50-question evaluation predictions (`*_preds.jsonl`).
-- **Google Drive Fallback:** If you prefer persistent Drive storage (or click **Cancel** on the upload picker), Cell 2 automatically mounts Google Drive at `/content/drive/MyDrive/AI3_Botobot/`.
+- **Google Drive Fallback:** If you prefer persistent Drive storage (or click **Cancel** on the upload picker), Cell 2 automatically mounts Google Drive at `/content/drive/MyDrive/AI_3_BotoGuard/`.
 - **Refresh after adding `test_50_questions.jsonl` or retraining:** Re-run `python scripts/08_prepare_colab_upload.py` to rebuild the folders and `.zip` bundles automatically.
 
 ## Experiment tracking (`ai3_tracking.py`)

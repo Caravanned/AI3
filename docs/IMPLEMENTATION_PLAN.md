@@ -64,9 +64,9 @@ Steps:
 **Acceptance (all four):**
 
 - Console shows `[tracking] logged run ... -> <run_id>`;
-- `/content/AI3_Botobot/manifests/<run>.json` exists and parses with `json.loads` (no `NaN`);
+- `/content/AI_3_BotoGuard/manifests/<run>.json` exists and parses with `json.loads` (no `NaN`);
 - `mlflow.db` exists and is non-trivial in size;
-- `mlflow ui --backend-store-uri "sqlite:////content/AI3_Botobot/mlflow.db"` lists the run with its metrics **and** attached artifacts.
+- `mlflow ui --backend-store-uri "sqlite:////content/AI_3_BotoGuard/mlflow.db"` lists the run with its metrics **and** attached artifacts.
 
 **Exit:** download `mlflow.db` + `mlartifacts/` + `manifests/`, run `scripts/11_sync_tracking_to_drive.py --source <download> --dest "G:/My Drive/AI_3_BotoGuard/tracking"`, then browse the UI from the Drive copy. **This closes the comparison requirement.**
 

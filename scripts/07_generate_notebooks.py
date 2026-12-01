@@ -193,10 +193,10 @@ if os.environ.get("AI3_BASE_DIR"):
 elif INPUT_MODE == "drive":
     from google.colab import drive
     drive.mount("/content/drive")
-    BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+    BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
     USING_DRIVE = True
 else:
-    BASE_DIR = Path("/content/AI3_Botobot")
+    BASE_DIR = Path("/content/AI_3_BotoGuard")
     sft_ready = (BASE_DIR / "data" / "sft" / SFT_SUBDIR / "train.jsonl").exists() and (
         BASE_DIR / "data" / "sft" / SFT_SUBDIR / "val.jsonl"
     ).exists()
@@ -220,7 +220,7 @@ else:
             try:
                 from google.colab import drive
                 drive.mount("/content/drive")
-                BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+                BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
                 USING_DRIVE = True
             except Exception as d_exc:
                 print(f"[WARN] Drive fallback unavailable ({{d_exc}}); using local {{BASE_DIR}}")
@@ -837,10 +837,10 @@ if os.environ.get("AI3_BASE_DIR"):
 elif INPUT_MODE == "drive":
     from google.colab import drive
     drive.mount("/content/drive")
-    BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+    BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
     USING_DRIVE = True
 else:
-    BASE_DIR = Path("/content/AI3_Botobot")
+    BASE_DIR = Path("/content/AI_3_BotoGuard")
     default_adapter_dir = BASE_DIR / "adapters" / f"{adapter_name}{{ADAPTER_TAG}}"
     index_ready = all((BASE_DIR / "data" / "index" / f).exists() for f in ("bge_m3_embeddings.npy", "bm25_tokens.json", "chunks_index.jsonl"))
     adapter_ready = (not USE_LORA) or (default_adapter_dir / "adapter_config.json").exists()
@@ -865,7 +865,7 @@ else:
             try:
                 from google.colab import drive
                 drive.mount("/content/drive")
-                BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+                BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
                 USING_DRIVE = True
             except Exception as d_exc:
                 print(f"[WARN] Drive fallback unavailable ({{d_exc}}); using local {{BASE_DIR}}")
@@ -1545,10 +1545,10 @@ if os.environ.get("AI3_BASE_DIR"):
 elif INPUT_MODE == "drive":
     from google.colab import drive
     drive.mount("/content/drive")
-    BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+    BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
     USING_DRIVE = True
 else:
-    BASE_DIR = Path("/content/AI3_Botobot")
+    BASE_DIR = Path("/content/AI_3_BotoGuard")
     pred_dir = BASE_DIR / "eval_outputs"
     eval_dir = BASE_DIR / "data" / "eval"
     pred_dir.mkdir(parents=True, exist_ok=True)
@@ -1587,7 +1587,7 @@ else:
             try:
                 from google.colab import drive
                 drive.mount("/content/drive")
-                BASE_DIR = Path("/content/drive/MyDrive/AI3_Botobot")
+                BASE_DIR = Path("/content/drive/MyDrive/AI_3_BotoGuard")
                 USING_DRIVE = True
             except Exception as d_exc:
                 print(f"[WARN] Drive fallback unavailable ({d_exc}); using {BASE_DIR}")

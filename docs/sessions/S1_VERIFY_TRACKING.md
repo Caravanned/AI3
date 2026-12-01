@@ -39,11 +39,11 @@ Run Cells 1 → 9 in order. Cell 9 is the new tracking cell.
 **Expected output of Cell 9** (values will differ):
 
 ```text
-[tracking] mlflow=True uri=sqlite:////content/AI3_Botobot/mlflow.db hf_push=False
+[tracking] mlflow=True uri=sqlite:////content/AI_3_BotoGuard/mlflow.db hf_push=False
 [tracking] logged run qwen35_4b_lora_8bit_seed42 -> 8b30d6d4...
 [tracking] training/qwen35_4b_lora_8bit_seed42 | git=n/a | mlflow=8b30d6d4... | hf=none
-[tracking] manifest -> /content/AI3_Botobot/manifests/qwen35_4b_lora_8bit_seed42.json
-[tracking] compare runs with:  mlflow ui --backend-store-uri sqlite:////content/AI3_Botobot/mlflow.db
+[tracking] manifest -> /content/AI_3_BotoGuard/manifests/qwen35_4b_lora_8bit_seed42.json
+[tracking] compare runs with:  mlflow ui --backend-store-uri sqlite:////content/AI_3_BotoGuard/mlflow.db
 ```
 
 `git=n/a` is correct on Colab: there is no git checkout there, so provenance records null instead of failing.
@@ -54,7 +54,7 @@ Paste as a new cell. It deliberately avoids `pandas` so it works even in a bare 
 
 ```python
 from mlflow.tracking import MlflowClient
-client = MlflowClient(tracking_uri="sqlite:////content/AI3_Botobot/mlflow.db")
+client = MlflowClient(tracking_uri="sqlite:////content/AI_3_BotoGuard/mlflow.db")
 exp = client.get_experiment_by_name("ai3-sft")
 runs = client.search_runs([exp.experiment_id], order_by=["metrics.eval_loss ASC"])
 
@@ -68,11 +68,11 @@ for r in runs:
 
 ```python
 import sys, pathlib
-sys.path.insert(0, "/content/AI3_Botobot")
+sys.path.insert(0, "/content/AI_3_BotoGuard")
 from google.colab import drive
 drive.mount("/content/drive")
-!python /content/AI3_Botobot/11_sync_tracking_to_drive.py \
-    --source /content/AI3_Botobot \
+!python /content/AI_3_BotoGuard/11_sync_tracking_to_drive.py \
+    --source /content/AI_3_BotoGuard \
     --dest "/content/drive/MyDrive/AI_3_BotoGuard/tracking"
 ```
 

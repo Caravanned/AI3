@@ -27,7 +27,7 @@ For Group 6's Philippine Voting Process Helper, we split the workflow into **fiv
 | Sample Notebook Cell | Sample Implementation | Group 6 Runner Upgrade |
 |---|---|---|
 | Cell 1 (`pip install`) | `pypdf`, `sentence-transformers`, `faiss-cpu`, `transformers`, `accelerate` | Pin `transformers>=5.5`, `peft`, `bitsandbytes`, `faiss-cpu`, `rank-bm25`, `accelerate`, `ipywidgets` (required for `Qwen3_5ForConditionalGeneration` & `Gemma4ForConditionalGeneration`) |
-| Cell 2 (`files.upload`) | Ephemeral manual PDF upload | **Colab Web Upload First (`INPUT_MODE="upload"`):** Accepts a 1-click `.zip` bundle or individual files from [`colab_upload/`](../colab_upload/README.md) and auto-routes them into `/content/AI3_Botobot/`; **Google Drive (`/content/drive/MyDrive/AI3_Botobot/`)** is mounted automatically as a fallback if upload is cancelled or `INPUT_MODE="drive"` |
+| Cell 2 (`files.upload`) | Ephemeral manual PDF upload | **Colab Web Upload First (`INPUT_MODE="upload"`):** Accepts a 1-click `.zip` bundle or individual files from [`colab_upload/`](../colab_upload/README.md) and auto-routes them into `/content/AI_3_BotoGuard/`; **Google Drive (`/content/drive/MyDrive/AI_3_BotoGuard/`)** is mounted automatically as a fallback if upload is cancelled or `INPUT_MODE="drive"` |
 | Cell 3 (`PdfReader` + `chunk_text`) | Naive `pypdf` 900-char sliding window | **Replaced** by pre-verified **551 hierarchical chunks** (`data/index/chunks_index.jsonl`: GPU-remediated OCR, 100% section continuity, dual Markdown + `Table Summary:` tables, preserved footnotes) |
 | Cell 4 (`MiniLM` + `IndexFlatIP`) | 384-d English-only dense FAISS | **Hybrid Retrieval:** Pre-computed `BAAI/bge-m3` (`1024`-d CLS L2-norm `bge_m3_embeddings.npy` → `faiss.IndexFlatIP(1024)`) + `BM25Okapi` (`bm25_tokens.json`) fused via **RRF (`k=60`)** + optional Stage-2 `BAAI/bge-reranker-v2-m3` (`Top-20 → Top-5`) |
 | Cell 5 (Load LLM) | `Mistral-7B-Instruct-v0.2` (`FP16`) | `Qwen/Qwen3.5-4B` or `google/gemma-4-E4B-it` with **GPU Auto-Guard** (`sm_75` T4 vs `sm_89` L4), **16-bit vs 8-bit toggle**, vision/audio pruning, and optional LoRA adapter merge |
@@ -38,12 +38,12 @@ For Group 6's Philippine Voting Process Helper, we split the workflow into **fiv
 
 ## 2. Shared Google Drive Layout & Hardware Constraints
 
-### 2.1 Google Drive Directory Contract (`/content/drive/MyDrive/AI3_Botobot/`)
+### 2.1 Google Drive Directory Contract (`/content/drive/MyDrive/AI_3_BotoGuard/`)
 
 Upload the lightweight, git-tracked project data folders once to Drive (total `< 20 MB`, no need to upload the 28 GB local `models/` folder — Colab downloads weights faster from Hugging Face Hub or caches them in Drive):
 
 ```text
-/content/drive/MyDrive/AI3_Botobot/
+/content/drive/MyDrive/AI_3_BotoGuard/
 ├── data/
 │   ├── index/
 │   │   ├── bge_m3_embeddings.npy          # float32 [551, 1024], CLS-pooled, L2-normalized
