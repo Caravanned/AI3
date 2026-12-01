@@ -100,5 +100,17 @@ Web Outputs/
 # prohibited") plus the LIAR dataset. Kept on disk, never redistributed.
 Sample/
 
+# --- Experiment tracking stores -------------------------------------------
+# Regenerable from the notebooks; synced to Drive, not to GitHub.
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-journal
+mlflow.db-wal
+mlflow.db-shm
+wandb/
+.dvc/cache/
+.dvc/tmp/
+
 # --- Notebook execution noise ---------------------------------------------
 *.nbconvert.ipynb

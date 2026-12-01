@@ -8,8 +8,16 @@ Generate the 4 Group 6 (Botobot) Google Colab notebooks per docs/NOTEBOOKS_TRAIN
 
 import ast
 import json
+import sys
 from pathlib import Path
 from typing import List, Dict, Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tracking_cells import (  # noqa: E402  (path set above for direct execution)
+    TRACKING_CELL_EVAL,
+    TRACKING_CELL_RUNNER,
+    TRACKING_CELL_TRAINER,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "notebooks"
@@ -125,7 +133,7 @@ def build_trainer_notebook(model_key: str) -> Dict[str, Any]:
         ),
         code_cell(
             """# @title Cell 1: Install Dependencies
-!pip -q install -U "transformers>=5.5.0" accelerate peft trl bitsandbytes datasets
+!pip -q install -U "transformers>=5.5.0" accelerate peft trl bitsandbytes datasets mlflow huggingface_hub
 """,
             f"{model_key}_tr_c1",
         ),
@@ -664,6 +672,7 @@ for label, q in SANITY_QUERIES:
 """,
             f"{model_key}_tr_c8",
         ),
+        code_cell(TRACKING_CELL_TRAINER, f"{model_key}_tr_c9"),
     ]
     return make_notebook(cells, gpu_type="T4" if model_key == "qwen35" else "L4")
 
@@ -753,7 +762,7 @@ def build_prompt(hits, query: str) -> str:
         ),
         code_cell(
             """# @title Cell 1: Install Dependencies
-!pip -q install -U "transformers>=5.5.0" accelerate peft bitsandbytes faiss-cpu rank-bm25 ipywidgets
+!pip -q install -U "transformers>=5.5.0" accelerate peft bitsandbytes faiss-cpu rank-bm25 ipywidgets mlflow
 """,
             f"{model_key}_rn_c1",
         ),
@@ -1477,6 +1486,7 @@ else:
 """,
             f"{model_key}_rn_c10",
         ),
+        code_cell(TRACKING_CELL_RUNNER, f"{model_key}_rn_c11"),
     ]
     return make_notebook(cells, gpu_type="L4")
 
@@ -1498,7 +1508,7 @@ def build_eval_notebook() -> Dict[str, Any]:
         ),
         code_cell(
             """# @title Cell 1: Install Evaluation Dependencies
-!pip -q install -U ragas datasets pandas openpyxl scikit-learn google-genai openai matplotlib
+!pip -q install -U ragas datasets pandas openpyxl scikit-learn google-genai openai matplotlib mlflow
 """,
             "eval_c1",
         ),
@@ -1942,6 +1952,7 @@ if plot_cols:
 """,
             "eval_c8",
         ),
+        code_cell(TRACKING_CELL_EVAL, "eval_c9"),
     ]
     return make_notebook(cells, gpu_type="T4")
 

@@ -28,6 +28,7 @@ INDEX_DIR = ROOT / "data" / "index"
 EVAL_DIR = ROOT / "data" / "eval"
 SFT_DIR = ROOT / "data" / "sft"
 ADAPTERS_DIR = ROOT / "adapters"
+TRACKING_FILE = ROOT / "ai3_tracking.py"  # shared by every notebook cell that logs runs
 
 
 def copy_files(pairs: List[Tuple[Path, Path]]) -> List[Path]:
@@ -78,6 +79,7 @@ def main() -> None:
             [
                 (SFT_DIR / "qwen35" / "train.jsonl", UPLOAD_ROOT / "01_Train_Qwen35_4B" / "train.jsonl"),
                 (SFT_DIR / "qwen35" / "val.jsonl", UPLOAD_ROOT / "01_Train_Qwen35_4B" / "val.jsonl"),
+                (TRACKING_FILE, UPLOAD_ROOT / "01_Train_Qwen35_4B" / "ai3_tracking.py"),
             ],
         ),
         (
@@ -86,6 +88,7 @@ def main() -> None:
             [
                 (SFT_DIR / "gemma4" / "train.jsonl", UPLOAD_ROOT / "02_Train_Gemma4_E4B" / "train.jsonl"),
                 (SFT_DIR / "gemma4" / "val.jsonl", UPLOAD_ROOT / "02_Train_Gemma4_E4B" / "val.jsonl"),
+                (TRACKING_FILE, UPLOAD_ROOT / "02_Train_Gemma4_E4B" / "ai3_tracking.py"),
             ],
         ),
         (
@@ -93,14 +96,16 @@ def main() -> None:
             "03_qwen35_rag_upload.zip",
             [(INDEX_DIR / f, UPLOAD_ROOT / "03_Run_Qwen35_4B_RAG" / f) for f in index_files]
             + [(ADAPTERS_DIR / "qwen35_4b_lora_8bit_v2" / f, UPLOAD_ROOT / "03_Run_Qwen35_4B_RAG" / f) for f in adapter_files]
-            + [(EVAL_DIR / f, UPLOAD_ROOT / "03_Run_Qwen35_4B_RAG" / f) for f in optional_eval_files],
+            + [(EVAL_DIR / f, UPLOAD_ROOT / "03_Run_Qwen35_4B_RAG" / f) for f in optional_eval_files]
+            + [(TRACKING_FILE, UPLOAD_ROOT / "03_Run_Qwen35_4B_RAG" / "ai3_tracking.py")],
         ),
         (
             "04_Run_Gemma4_E4B_RAG",
             "04_gemma4_rag_upload.zip",
             [(INDEX_DIR / f, UPLOAD_ROOT / "04_Run_Gemma4_E4B_RAG" / f) for f in index_files]
             + [(ADAPTERS_DIR / "gemma4_e4b_lora_8bit_v2" / f, UPLOAD_ROOT / "04_Run_Gemma4_E4B_RAG" / f) for f in adapter_files]
-            + [(EVAL_DIR / f, UPLOAD_ROOT / "04_Run_Gemma4_E4B_RAG" / f) for f in optional_eval_files],
+            + [(EVAL_DIR / f, UPLOAD_ROOT / "04_Run_Gemma4_E4B_RAG" / f) for f in optional_eval_files]
+            + [(TRACKING_FILE, UPLOAD_ROOT / "04_Run_Gemma4_E4B_RAG" / "ai3_tracking.py")],
         ),
     ]
 
@@ -138,6 +143,34 @@ All 4 Group 6 notebooks in `notebooks/` now use **Colab Web Upload First** (`INP
 - **Auto-download:** In upload mode, Trainer Cell 7 automatically zips and downloads your trained adapter (`*.zip`), and Runner Cell 10 downloads your 50-question evaluation predictions (`*_preds.jsonl`).
 - **Google Drive Fallback:** If you prefer persistent Drive storage (or click **Cancel** on the upload picker), Cell 2 automatically mounts Google Drive at `/content/drive/MyDrive/AI3_Botobot/`.
 - **Refresh after adding `test_50_questions.jsonl` or retraining:** Re-run `python scripts/08_prepare_colab_upload.py` to rebuild the folders and `.zip` bundles automatically.
+
+## Experiment tracking (`ai3_tracking.py`)
+
+Every upload folder now includes **`ai3_tracking.py`** next to the data files. Upload it with the rest, and the final tracking cell of each notebook logs:
+
+| Notebook | MLflow experiment | What is logged |
+|---|---|---|
+| `01` / `02` Trainers | `ai3-sft` | params, train/eval loss, token accuracy, peak VRAM, elapsed time, `train_metrics.json`, curves PNG |
+| `03` / `04` Runners | `ai3-rag` | P@5, R@5, KF-exact, CAR/FAR, latency mean/P95, `*_preds.jsonl`, prompt + index hashes |
+| `05` Evaluator | `ai3-eval` | one run per configuration (RAGAS + judge + retrieval scores), scorecard CSV/XLSX, chart |
+
+Setup inside Colab (Cell 1 or once per session):
+
+```python
+!pip -q install mlflow            # full package: the SQLite backend needs alembic
+import os
+os.environ["AI3_HF_PUSH"] = "0"   # set to 1 + HF_TOKEN to publish adapters to the Hub
+```
+
+The store defaults to `sqlite:///<BASE_DIR>/mlflow.db` with artifacts in `<BASE_DIR>/mlartifacts/`. MLflow 3.x **refuses** the legacy file store unless `MLFLOW_ALLOW_FILE_STORE=true` is set, so keep SQLite.
+
+Compare runs after downloading `mlflow.db` + `mlartifacts/` to your machine (or straight from your Drive folder):
+
+```powershell
+mlflow ui --backend-store-uri "sqlite:///G:/My Drive/AI_3_BotoGuard/mlflow.db"
+```
+
+> Notebook `05` has no generated upload folder: upload `ai3_tracking.py` alongside the notebook and its `*_preds.jsonl` files.
 """
     (UPLOAD_ROOT / "README.md").write_text(readme.strip() + "\n", encoding="utf-8")
     print("[OK] Wrote colab_upload/README.md")
