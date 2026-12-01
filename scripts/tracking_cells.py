@@ -27,7 +27,7 @@ if TRACKING_READY:
     _settings = _tr.TrackingSettings.from_env(base_dir=BASE_DIR, experiment="ai3-sft")
     print(f"[tracking] mlflow={_settings.enabled} uri={_settings.tracking_uri} hf_push={_settings.hf_push}")
 
-    _run_name = f"{MODEL_ID.split('/')[-1]}_{QUANT_MODE}{ADAPTER_TAG}_seed{SEED}"
+    _run_name = f"{ADAPTER_DIR.name}_seed{SEED}"
     _metrics_path = ADAPTER_DIR / "train_metrics.json"
     _raw = json.loads(_metrics_path.read_text(encoding="utf-8")) if _metrics_path.exists() else {}
     _eval = _raw.get("eval_metrics") or {}

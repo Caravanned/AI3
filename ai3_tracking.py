@@ -119,7 +119,7 @@ def hash_artifacts(paths: Iterable[str | Path], base_dir: str | Path | None = No
         p = Path(raw)
         if not p.is_file():
             continue
-        label = str(p.relative_to(base)) if base and base in p.parents else p.name
+        label = p.relative_to(base).as_posix() if base and base in p.parents else p.name
         digest = sha256_file(p)
         if digest:
             hashes[label] = digest

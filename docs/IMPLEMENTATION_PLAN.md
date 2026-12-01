@@ -2,6 +2,7 @@
 
 **Project:** Philippine Voting Process Helper NLP (`Botobot / Group 6`)
 **Date:** 2026-12-01
+**Current state:** [SESSION_HANDOFF.md](SESSION_HANDOFF.md) · **Immediate task:** [sessions/S1_VERIFY_TRACKING.md](sessions/S1_VERIFY_TRACKING.md)
 **Companions:** [METRICS_READABILITY_AND_QUALITY_SPEC.md](METRICS_READABILITY_AND_QUALITY_SPEC.md), [SPEC_READABILITY_REVIEW.md](SPEC_READABILITY_REVIEW.md)
 
 ---
